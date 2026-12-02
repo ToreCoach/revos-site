@@ -329,7 +329,7 @@ function scadPill(a) {
   const g = giorniRest(a); if (!isFinite(g)) return '';
   const cls = g <= 3 ? ' exp-r' : g <= 7 ? ' exp-y' : '';
   const x = g <= 0 ? 'Scade oggi' : g === 1 ? 'Scade domani' : 'Scade tra ' + g + ' giorni';
-  return '<span class="pill exp' + cls + '">' + x + '</span>';
+  return '<span class="pill exp' + cls + '">⏳ ' + x + '</span>';
 }
 function dlBtn(a) {
   if (a.allowDownload === false || !S.videoUrl) return '';
