@@ -85,6 +85,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .pill.rev { color: var(--blue); border-color: rgba(90, 169, 255, 0.5); }
 .pill.imp { color: var(--gold); border-color: rgba(255, 201, 64, 0.5); }
 .pill.dur { color: var(--muted); }
+.pill.exp { color: var(--muted); } .pill.exp-y { color: var(--gold); border-color: rgba(255, 201, 64, 0.5); } .pill.exp-r { color: var(--red); border-color: rgba(255, 90, 106, 0.5); } /*REVOS-SCAD*/
 .ptitle { font-family: var(--f-disp); font-weight: 800; font-size: 34px; text-transform: uppercase; line-height: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .chips button { padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2); color: var(--muted); font-size: 14px; font-weight: 600; }
@@ -254,6 +255,16 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': 
 const players = () => S.players.filter((u) => u.role === 'player').sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 /*REVOS-STAFF*/ const lbl = (p) => esc(p.name) + (p.staff ? ' · ' + esc(p.ruolo || 'Staff') : '');
 const ICO_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
+/*REVOS-SCAD* countdown: giorni che restano prima che il video venga eliminato (20 giorni dall'invio) */
+const GIORNI_VIDEO = 20;
+function scadPill(a) {
+  const e = dt(a.expiresAt), b = dt(a.assignedAt || a.createdAt);
+  const ms = e ? e.getTime() : (b ? b.getTime() + GIORNI_VIDEO * 86400000 : NaN);
+  if (!isFinite(ms)) return '';
+  const g = Math.ceil((ms - Date.now()) / 86400000);
+  const cls = g <= 3 ? ' exp-r' : g <= 7 ? ' exp-y' : '';
+  return '<span class="pill exp' + cls + '" title="Il video viene eliminato automaticamente">⏳ ' + (g <= 0 ? 'Scade oggi' : g === 1 ? 'Scade domani' : 'Scade tra ' + g + ' giorni') + '</span>';
+}
 function pill(a) {
   return (a.important ? '<span class="pill imp">★ Importante</span>' : '') + (a.status === 'seen' ? '<span class="pill seen">' + ICO_CHECK + 'Visto</span>' : a.status === 'review' ? '<span class="pill rev"><i></i>Da rivedere</span>' : '<span class="pill new"><i></i>Nuovo</span>');
 }
@@ -368,7 +379,7 @@ function paint() {
   }
   if ($('#vlist')) $('#vlist').innerHTML = S.videos.length ? S.videos.slice().sort((a, b) => ((dt(b.createdAt) || 0) - (dt(a.createdAt) || 0))).map((v) => {
     const n = S.assigns.filter((a) => a.videoId === v.id).length;
-    return '<div class="crow"><div class="t"><b>' + esc(v.title) + '</b><small>' + esc(v.match || '') + ' · ' + Math.round(v.durationSec || 0) + ' sec · ' + (v.sizeBytes ? (v.sizeBytes / 1048576).toFixed(1) + ' MB' : '') + '</small></div><span class="pill dur">Assegnato a ' + n + '</span></div>';
+    return '<div class="crow"><div class="t"><b>' + esc(v.title) + '</b><small>' + esc(v.match || '') + ' · ' + Math.round(v.durationSec || 0) + ' sec · ' + (v.sizeBytes ? (v.sizeBytes / 1048576).toFixed(1) + ' MB' : '') + '</small></div><div class="pills">' + scadPill(v) + '<span class="pill dur">Assegnato a ' + n + '</span></div></div>';
   }).join('') : '<div class="empty">Ancora nessun video caricato.</div>';
   if ($('#aV')) {
     $('#aV').innerHTML = S.videos.length ? S.videos.map((v) => '<label class="chk' + (S.selV[v.id] ? ' on' : '') + '"><input type="checkbox" data-v="' + v.id + '"' + (S.selV[v.id] ? ' checked' : '') + '><b style="font-weight:600">' + esc(v.title) + '</b><small>' + esc(v.match || '') + ' · ' + Math.round(v.durationSec || 0) + ' sec</small></label>').join('') : '<div class="empty">Carica prima un video nella scheda Video.</div>';
