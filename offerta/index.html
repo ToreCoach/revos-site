@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>REVOS · Offerte</title>
+<style>
+:root{--bg:#050f1f;--bg2:#0b1630;--line:#223158;--fg:#eef3ff;--muted:#94a3c8;--lime:#8bfc03;--cy:#22d3ee;--err:#ff6b6b}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:radial-gradient(1200px 600px at 70% -10%,#0f2a5c55,transparent),var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px 16px}
+.top{width:100%;max-width:520px;display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.brand{font-weight:800;letter-spacing:.14em;color:var(--lime);text-decoration:none}
+select{background:var(--bg2);color:var(--fg);border:1px solid var(--line);border-radius:8px;padding:6px 8px;font:inherit}
+.card{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:28px 24px}
+h1{margin:0 0 8px;font-size:26px;line-height:1.2;text-wrap:balance}
+p.sub{margin:0 0 22px;color:var(--muted)}
+label{display:block;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:14px 0 6px}
+input{width:100%;background:#071022;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;font-size:17px}
+input:focus{outline:2px solid var(--cy);outline-offset:1px}
+#cod{text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+button.go{margin-top:22px;width:100%;background:var(--lime);color:#04220f;border:0;border-radius:12px;padding:15px;font-weight:800;font-size:17px;font-family:inherit;cursor:pointer}
+button.go:disabled{opacity:.55;cursor:default}
+.msg{margin-top:16px;padding:12px 14px;border-radius:10px;font-size:15px;display:none}
+.msg.err{display:block;background:#3a1220;border:1px solid #7a2a3d;color:#ffd1d9}
+.msg.ok{display:block;background:#0d2a1c;border:1px solid #1f6b43;color:#c9f7dc}
+.note{margin-top:18px;font-size:13px;color:var(--muted)}
+.note a{color:var(--cy)}
+
+.opt{display:flex;gap:10px;margin:6px 0 4px}.opt label.o{flex:1;margin:0;text-transform:none;letter-spacing:0;font-size:15px;color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;background:#071022}
+.opt input{display:none;width:auto}.opt input:checked+span{color:var(--lime)}.opt label.o:has(input:checked){border-color:var(--lime)}
+.opt b{display:block}.opt small{color:var(--muted);font-size:13px}
+hr{border:0;border-top:1px solid var(--line);margin:30px 0 8px}h2{font-size:20px;margin:18px 0 6px}
+.hp{position:absolute;left:-9999px;opacity:0}
+</style>
+</head>
+<body>
+<div class="top"><a class="brand" href="/">REVOS</a>
+<select id="lg" aria-label="Language"><option value="it">Italiano</option><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="hr">Hrvatski</option><option value="pl">Polski</option></select></div>
+<main class="card">
+  <div id="form">
+    <h1 id="t1"></h1><p class="sub" id="t2"></p>
+    <div class="opt">
+      <label class="o"><input type="radio" name="tp" value="DUO" checked><span><b id="oD"></b><small id="pD"></small></span></label>
+      <label class="o"><input type="radio" name="tp" value="TEAM"><span><b id="oT"></b><small id="pT"></small></span></label>
+    </div>
+    <div id="mails"></div>
+    <input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <button class="go" id="gen"></button>
+    <div class="msg" id="msg1" role="status"></div>
+    <hr>
+    <h2 id="h2"></h2>
+    <label for="cod" id="lc"></label><input id="cod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="TEAM-XXXX-XXXX">
+    <button class="go" id="go"></button>
+    <div class="msg" id="msg2" role="status"></div>
+    <p class="note" id="nt"></p>
+  </div>
+  <div id="fatto" style="display:none"><h1 id="o1"></h1><p class="sub" id="o2"></p></div>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-app.js";
+import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/13.0.0/firebase-functions.js";
+const app = initializeApp({ apiKey: "AIzaSyCQY6lXSXed5NEhpWAVpLqQhIUCyhh-Ntg", authDomain: "handball-analyst-app.firebaseapp.com", projectId: "handball-analyst-app", appId: "1:1021442407572:web:af75ca6eb89a3ead104881" });
+const F = getFunctions(app, 'europe-west1');
+const checkout = httpsCallable(F, 'offertaCheckout'), genera = httpsCallable(F, 'offertaGenera'), info = httpsCallable(F, 'offertaInfo');
+const T = {
+"it": {
+"t1": "Offerte REVOS per gruppi",
+"t2": "Scegli DUO o TEAM, inserisci le email dei colleghi: ognuno riceve il proprio codice sconto personale e acquista la propria licenza a prezzo ridotto.",
+"duo": "DUO · 2 licenze",
+"team": "TEAM · 3 licenze",
+"tot": "totale",
+"vs": "invece di",
+"em": "Email",
+"gen": "Genera e invia i codici",
+"w": "Attendi…",
+"ng": "Codici inviati! Ogni persona ha ricevuto per email il proprio codice (controllare anche lo spam). Il codice vale una sola volta.",
+"h2": "Hai già un codice?",
+"lc": "Il tuo codice",
+"go": "Continua al pagamento",
+"nt": "Il codice è personale: vale solo per l'email a cui è stato inviato, una volta sola. Ognuno paga la propria licenza.",
+"e0": "Controlla le email: servono tutti gli indirizzi, validi e diversi tra loro.",
+"e1": "Codice non valido.",
+"e2": "Con questa email l'acquisto con offerta è già completato.",
+"e3": "Questa offerta non è più disponibile.",
+"e4": "Qualcosa non ha funzionato. Riprova tra poco.",
+"e5": "Una di queste email ha già un'offerta aperta. Usa il codice che ti è stato inviato.",
+"e6": "Troppe richieste oggi. Riprova domani o scrivici.",
+"o1": "Grazie!",
+"o2": "Pagamento completato. Riceverai la conferma via email e la tua licenza sarà attivata."
+},
+"en": {
+"t1": "REVOS group offers",
+"t2": "Choose DUO or TEAM and enter your colleagues' emails: each person gets a personal discount code and buys their own licence at the reduced price.",
+"duo": "DUO · 2 licences",
+"team": "TEAM · 3 licences",
+"tot": "total",
+"vs": "instead of",
+"em": "Email",
+"gen": "Generate and send codes",
+"w": "Please wait…",
+"ng": "Codes sent! Everyone received their own code by email (check spam too). Each code works once.",
+"h2": "Already have a code?",
+"lc": "Your code",
+"go": "Continue to payment",
+"nt": "The code is personal: it works only for the email it was sent to, once. Everyone pays for their own licence.",
+"e0": "Check the emails: all addresses are required, valid and different.",
+"e1": "Invalid code.",
+"e2": "The offer purchase with this email is already completed.",
+"e3": "This offer is no longer available.",
+"e4": "Something went wrong. Please try again shortly.",
+"e5": "One of these emails already has an open offer. Use the code you were sent.",
+"e6": "Too many requests today. Try again tomorrow or contact us.",
+"o1": "Thank you!",
+"o2": "Payment completed. You will receive a confirmation email and your licence will be activated."
+},
+"es": {
+"t1": "Ofertas REVOS para grupos",
+"t2": "Elige DUO o TEAM e introduce los correos de tus colegas: cada uno recibe su código de descuento personal y compra su licencia a precio reducido.",
+"duo": "DUO · 2 licencias",
+"team": "TEAM · 3 licencias",
+"tot": "total",
+"vs": "en lugar de",
+"em": "Correo",
+"gen": "Generar y enviar códigos",
+"w": "Espera…",
+"ng": "¡Códigos enviados! Cada persona ha recibido su código por correo (revisa también el spam). Cada código vale una sola vez.",
+"h2": "¿Ya tienes un código?",
+"lc": "Tu código",
+"go": "Continuar al pago",
+"nt": "El código es personal: solo vale para el correo al que se envió, una vez. Cada uno paga su licencia.",
+"e0": "Revisa los correos: son necesarias todas las direcciones, válidas y distintas.",
+"e1": "Código no válido.",
+"e2": "La compra con oferta con este correo ya está completada.",
+"e3": "Esta oferta ya no está disponible.",
+"e4": "Algo ha fallado. Inténtalo de nuevo en breve.",
+"e5": "Uno de estos correos ya tiene una oferta abierta. Usa el código que te enviaron.",
+"e6": "Demasiadas solicitudes hoy. Inténtalo mañana o escríbenos.",
+"o1": "¡Gracias!",
+"o2": "Pago completado. Recibirás un correo de confirmación y tu licencia se activará."
+},
+"fr": {
+"t1": "Offres REVOS pour groupes",
+"t2": "Choisissez DUO ou TEAM et saisissez les e-mails de vos collègues : chacun reçoit son code de réduction personnel et achète sa licence au tarif réduit.",
+"duo": "DUO · 2 licences",
+"team": "TEAM · 3 licences",
+"tot": "total",
+"vs": "au lieu de",
+"em": "E-mail",
+"gen": "Générer et envoyer les codes",
+"w": "Patientez…",
+"ng": "Codes envoyés ! Chacun a reçu son code par e-mail (vérifiez aussi les spams). Chaque code n'est valable qu'une fois.",
+"h2": "Vous avez déjà un code ?",
+"lc": "Votre code",
+"go": "Continuer vers le paiement",
+"nt": "Le code est personnel : il ne vaut que pour l'e-mail auquel il a été envoyé, une fois. Chacun paie sa licence.",
+"e0": "Vérifiez les e-mails : toutes les adresses sont requises, valides et différentes.",
+"e1": "Code non valide.",
+"e2": "L'achat avec offre pour cet e-mail est déjà terminé.",
+"e3": "Cette offre n'est plus disponible.",
+"e4": "Un problème est survenu. Réessayez dans un instant.",
+"e5": "Un de ces e-mails a déjà une offre ouverte. Utilisez le code reçu.",
+"e6": "Trop de demandes aujourd'hui. Réessayez demain ou contactez-nous.",
+"o1": "Merci !",
+"o2": "Paiement terminé. Vous recevrez un e-mail de confirmation et votre licence sera activée."
+},
+"de": {
+"t1": "REVOS Gruppenangebote",
+"t2": "Wähle DUO oder TEAM und gib die E-Mails deiner Kollegen ein: Jeder erhält seinen persönlichen Rabattcode und kauft seine eigene Lizenz zum reduzierten Preis.",
+"duo": "DUO · 2 Lizenzen",
+"team": "TEAM · 3 Lizenzen",
+"tot": "gesamt",
+"vs": "statt",
+"em": "E-Mail",
+"gen": "Codes erzeugen und senden",
+"w": "Bitte warten…",
+"ng": "Codes gesendet! Jeder hat seinen Code per E-Mail erhalten (auch Spam prüfen). Jeder Code gilt nur einmal.",
+"h2": "Du hast schon einen Code?",
+"lc": "Dein Code",
+"go": "Weiter zur Zahlung",
+"nt": "Der Code ist persönlich: Er gilt nur für die E-Mail, an die er gesendet wurde, einmal. Jeder zahlt seine eigene Lizenz.",
+"e0": "Prüfe die E-Mails: Alle Adressen sind nötig, gültig und verschieden.",
+"e1": "Ungültiger Code.",
+"e2": "Der Kauf mit Angebot für diese E-Mail ist bereits abgeschlossen.",
+"e3": "Dieses Angebot ist nicht mehr verfügbar.",
+"e4": "Etwas ist schiefgelaufen. Bitte gleich nochmal versuchen.",
+"e5": "Eine dieser E-Mails hat bereits ein offenes Angebot. Nutze den erhaltenen Code.",
+"e6": "Zu viele Anfragen heute. Versuche es morgen oder kontaktiere uns.",
+"o1": "Danke!",
+"o2": "Zahlung abgeschlossen. Du erhältst eine Bestätigung per E-Mail und deine Lizenz wird aktiviert."
+},
+"pt": {
+"t1": "Ofertas REVOS para grupos",
+"t2": "Escolhe DUO ou TEAM e introduz os emails dos colegas: cada um recebe o seu código de desconto pessoal e compra a sua licença a preço reduzido.",
+"duo": "DUO · 2 licenças",
+"team": "TEAM · 3 licenças",
+"tot": "total",
+"vs": "em vez de",
+"em": "Email",
+"gen": "Gerar e enviar códigos",
+"w": "Aguarda…",
+"ng": "Códigos enviados! Cada pessoa recebeu o seu código por email (vê também o spam). Cada código vale uma só vez.",
+"h2": "Já tens um código?",
+"lc": "O teu código",
+"go": "Continuar para o pagamento",
+"nt": "O código é pessoal: só vale para o email a que foi enviado, uma vez. Cada um paga a sua licença.",
+"e0": "Verifica os emails: são precisos todos os endereços, válidos e diferentes.",
+"e1": "Código inválido.",
+"e2": "A compra com oferta com este email já está concluída.",
+"e3": "Esta oferta já não está disponível.",
+"e4": "Algo correu mal. Tenta novamente em breve.",
+"e5": "Um destes emails já tem uma oferta aberta. Usa o código que recebeste.",
+"e6": "Demasiados pedidos hoje. Tenta amanhã ou contacta-nos.",
+"o1": "Obrigado!",
+"o2": "Pagamento concluído. Receberás um email de confirmação e a tua licença será ativada."
+},
+"hr": {
+"t1": "REVOS ponude za grupe",
+"t2": "Odaberi DUO ili TEAM i upiši e-adrese kolega: svatko dobije svoj osobni kod za popust i kupuje svoju licencu po sniženoj cijeni.",
+"duo": "DUO · 2 licence",
+"team": "TEAM · 3 licence",
+"tot": "ukupno",
+"vs": "umjesto",
+"em": "E-pošta",
+"gen": "Generiraj i pošalji kodove",
+"w": "Pričekaj…",
+"ng": "Kodovi poslani! Svatko je primio svoj kod e-poštom (provjeri i neželjenu poštu). Svaki kod vrijedi samo jednom.",
+"h2": "Već imaš kod?",
+"lc": "Tvoj kod",
+"go": "Nastavi na plaćanje",
+"nt": "Kod je osoban: vrijedi samo za e-adresu na koju je poslan, jednom. Svatko plaća svoju licencu.",
+"e0": "Provjeri e-adrese: potrebne su sve, valjane i različite.",
+"e1": "Neispravan kod.",
+"e2": "Kupnja s ponudom za ovu e-adresu već je završena.",
+"e3": "Ova ponuda više nije dostupna.",
+"e4": "Nešto je pošlo po zlu. Pokušaj uskoro ponovno.",
+"e5": "Jedna od ovih e-adresa već ima otvorenu ponudu. Upotrijebi primljeni kod.",
+"e6": "Previše zahtjeva danas. Pokušaj sutra ili nam piši.",
+"o1": "Hvala!",
+"o2": "Plaćanje je završeno. Primit ćeš potvrdu e-poštom i licenca će biti aktivirana."
+},
+"pl": {
+"t1": "Oferty REVOS dla grup",
+"t2": "Wybierz DUO lub TEAM i wpisz e-maile kolegów: każdy dostanie własny kod rabatowy i kupi własną licencję w obniżonej cenie.",
+"duo": "DUO · 2 licencje",
+"team": "TEAM · 3 licencje",
+"tot": "razem",
+"vs": "zamiast",
+"em": "E-mail",
+"gen": "Wygeneruj i wyślij kody",
+"w": "Czekaj…",
+"ng": "Kody wysłane! Każdy dostał własny kod e-mailem (sprawdź też spam). Każdy kod działa tylko raz.",
+"h2": "Masz już kod?",
+"lc": "Twój kod",
+"go": "Przejdź do płatności",
+"nt": "Kod jest osobisty: działa tylko dla adresu, na który wysłano, raz. Każdy płaci za własną licencję.",
+"e0": "Sprawdź e-maile: wszystkie adresy są wymagane, poprawne i różne.",
+"e1": "Nieprawidłowy kod.",
+"e2": "Zakup z ofertą dla tego adresu został już zakończony.",
+"e3": "Ta oferta nie jest już dostępna.",
+"e4": "Coś poszło nie tak. Spróbuj za chwilę.",
+"e5": "Jeden z tych adresów ma już otwartą ofertę. Użyj otrzymanego kodu.",
+"e6": "Zbyt wiele zapytań dziś. Spróbuj jutro lub napisz do nas.",
+"o1": "Dziękujemy!",
+"o2": "Płatność zakończona. Otrzymasz e-mail z potwierdzeniem, a licencja zostanie aktywowana."
+}
+};
+const q = new URLSearchParams(location.search);
+let L = q.get('l'); if (!T[L]) { const n = (navigator.language || 'it').slice(0, 2); L = T[n] ? n : 'it'; }
+const $ = (id) => document.getElementById(id);
+let P = { singolo: 169, duo: 299, team: 389 };
+const eur = (n) => n.toLocaleString(L, { minimumFractionDigits: 0 }) + ' €';
+const tipo = () => document.querySelector('input[name=tp]:checked').value;
+function campi() {
+  const n = tipo() === 'TEAM' ? 3 : 2, v = [...document.querySelectorAll('#mails input')].map((i) => i.value);
+  $('mails').innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const l = document.createElement('label'); l.textContent = T[L].em + ' ' + (i + 1);
+    const inp = document.createElement('input'); inp.type = 'email'; inp.autocomplete = 'off'; inp.inputMode = 'email'; inp.value = v[i] || '';
+    $('mails').append(l, inp);
+  }
+}
+function testi() {
+  const t = T[L]; document.documentElement.lang = L; $('lg').value = L;
+  ['t1', 't2', 'h2', 'lc', 'nt', 'o1', 'o2'].forEach((k) => { $(k).textContent = t[k]; });
+  $('oD').textContent = t.duo; $('oT').textContent = t.team;
+  $('pD').textContent = t.tot + ' ' + eur(P.duo) + ' (' + t.vs + ' ' + eur(2 * P.singolo) + ')';
+  $('pT').textContent = t.tot + ' ' + eur(P.team) + ' (' + t.vs + ' ' + eur(3 * P.singolo) + ')';
+  if (!$('gen').disabled) $('gen').textContent = t.gen; if (!$('go').disabled) $('go').textContent = t.go;
+  campi();
+}
+$('lg').onchange = (e) => { L = e.target.value; testi(); };
+document.querySelectorAll('input[name=tp]').forEach((r) => r.onchange = campi);
+testi();
+info().then((r) => { if (r.data && r.data.duo) { P = r.data; testi(); } }).catch(() => {});
+if (q.get('codice')) $('cod').value = q.get('codice').toUpperCase();
+if (q.get('ok') === '1') { $('form').style.display = 'none'; $('fatto').style.display = ''; }
+function mostra(id, k, ok) { const m = $(id); m.className = 'msg ' + (ok ? 'ok' : 'err'); m.textContent = T[L][k]; }
+function errore(e) {
+  const m = String((e && e.message) || '');
+  return m.includes('email-non-valida') || m.includes('numero-email') ? 'e0' : m.includes('gia-in-offerta') ? 'e5' : m.includes('gia-acquistato') ? 'e2' : m.includes('troppe-richieste') ? 'e6' : m.includes('codice-non-valido') ? 'e1' : m.includes('non-disponibile') ? 'e3' : 'e4';
+}
+$('gen').onclick = async () => {
+  $('msg1').className = 'msg';
+  const emails = [...document.querySelectorAll('#mails input')].map((i) => i.value.trim().toLowerCase());
+  if (emails.some((x) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x)) || new Set(emails).size !== emails.length) return mostra('msg1', 'e0');
+  $('gen').disabled = true; $('gen').textContent = T[L].w;
+  try { await genera({ tipo: tipo(), emails, lingua: L, sito: $('hp').value }); mostra('msg1', 'ng', true); }
+  catch (e) { mostra('msg1', errore(e)); }
+  $('gen').disabled = false; $('gen').textContent = T[L].gen;
+};
+$('go').onclick = async () => {
+  const cod = $('cod').value.trim(); $('msg2').className = 'msg';
+  if (!cod) return mostra('msg2', 'e1');
+  $('go').disabled = true; $('go').textContent = T[L].w;
+  try {
+    const r = await checkout({ codice: cod, lingua: L });
+    if (r.data && r.data.url) { location.href = r.data.url; return; }
+    mostra('msg2', 'e4');
+  } catch (e) { mostra('msg2', errore(e)); }
+  $('go').disabled = false; $('go').textContent = T[L].go;
+};
+$('cod').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('go').click(); });
+</script>
+</body>
+</html>
