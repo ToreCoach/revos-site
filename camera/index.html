@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<title>REVOS Camera</title>
+<style>
+  :root{--bg:#0b1220;--fg:#eef3fa;--ac:#8bd800;--mut:#9fb0c6}
+  html,body{margin:0;height:100%;background:#000;color:var(--fg);font:16px -apple-system,system-ui,Segoe UI,Roboto,sans-serif;overflow:hidden;touch-action:none}
+  #v{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;background:#000;transform-origin:center center}
+  .top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 10px;display:flex;gap:10px;align-items:center;background:linear-gradient(#000a,#0000);z-index:3}
+  .dot{width:12px;height:12px;border-radius:50%;background:#777;flex:none}
+  .dot.on{background:#ff3b30;box-shadow:0 0 8px #ff3b30}
+  #st{flex:1;font-size:14px;font-weight:600;text-shadow:0 1px 3px #000}
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;gap:12px;justify-content:center;align-items:center;background:linear-gradient(#0000,#000b);z-index:3}
+  button{font:inherit;font-weight:800;color:#fff;background:#ffffff26;border:1px solid #ffffff55;border-radius:14px;padding:14px 18px;min-width:56px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+  button.p{background:var(--ac);color:#0b1b00;border-color:var(--ac)}
+  button.r{background:#ff3b30;border-color:#ff3b30}
+  #zv{min-width:58px;text-align:center;font-weight:800;text-shadow:0 1px 3px #000}
+  #avvio{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center}
+  #avvio h1{margin:0;font-size:26px}
+  #avvio p{margin:0;color:var(--mut);max-width:420px;line-height:1.45}
+  #avvio button{font-size:20px;padding:18px 30px}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<video id="v" autoplay muted playsinline></video>
+<div class="top"><i class="dot" id="dot"></i><span id="st"></span></div>
+<div class="bar" id="bar" hidden>
+  <button id="zm">−</button><span id="zv">1x</span><button id="zp">+</button>
+  <button id="flip" title="">⟲</button>
+  <button id="stop" class="r">■</button>
+</div>
+<div id="avvio">
+  <h1>REVOS Camera</h1>
+  <p id="intro"></p>
+  <button class="p" id="go"></button>
+  <p id="err" style="color:#ff8a80"></p>
+</div>
+<script>
+(function () {
+  'use strict';
+  var T = {
+    it: { intro: 'Usa questo telefono come videocamera per REVOS. Resta in tempo reale qui: il ritardo si applica solo sul computer.', go: 'Avvia camera', cam: 'Camera attiva. In attesa del computer…', conn: 'Collegato a REVOS', bad: 'Codice non valido. Scansiona di nuovo il QR dal computer.', noc: 'Impossibile aprire la camera. Consenti l’accesso alla fotocamera nelle impostazioni del browser.', exp: 'Collegamento scaduto. Premi Avvia sul computer e scansiona un nuovo QR.', fail: 'Collegamento non riuscito. Controlla di essere sulla stessa rete Wi-Fi del computer e riprova.', fine: 'Camera fermata.' },
+    en: { intro: 'Use this phone as a camera for REVOS. You see live video here: the delay only applies on the computer.', go: 'Start camera', cam: 'Camera on. Waiting for the computer…', conn: 'Connected to REVOS', bad: 'Invalid code. Scan the QR code again from the computer.', noc: 'Cannot open the camera. Allow camera access in the browser settings.', exp: 'Link expired. Press Start on the computer and scan a new QR code.', fail: 'Connection failed. Make sure you are on the same Wi-Fi as the computer and try again.', fine: 'Camera stopped.' },
+    es: { intro: 'Usa este teléfono como cámara para REVOS. Aquí ves el vídeo en directo: el retraso se aplica solo en el ordenador.', go: 'Iniciar cámara', cam: 'Cámara activa. Esperando al ordenador…', conn: 'Conectado a REVOS', bad: 'Código no válido. Escanea de nuevo el QR desde el ordenador.', noc: 'No se puede abrir la cámara. Permite el acceso a la cámara en los ajustes del navegador.', exp: 'Enlace caducado. Pulsa Iniciar en el ordenador y escanea un QR nuevo.', fail: 'Conexión fallida. Comprueba que estás en la misma red Wi-Fi que el ordenador.', fine: 'Cámara detenida.' },
+    fr: { intro: 'Utilisez ce téléphone comme caméra pour REVOS. Ici, l’image est en direct : le retard ne s’applique que sur l’ordinateur.', go: 'Démarrer la caméra', cam: 'Caméra active. En attente de l’ordinateur…', conn: 'Connecté à REVOS', bad: 'Code invalide. Scannez à nouveau le QR code depuis l’ordinateur.', noc: 'Impossible d’ouvrir la caméra. Autorisez l’accès à la caméra dans les réglages du navigateur.', exp: 'Lien expiré. Appuyez sur Démarrer sur l’ordinateur et scannez un nouveau QR code.', fail: 'Connexion échouée. Vérifiez que vous êtes sur le même Wi-Fi que l’ordinateur.', fine: 'Caméra arrêtée.' },
+    de: { intro: 'Nutze dieses Handy als Kamera für REVOS. Hier siehst du das Live-Bild: Die Verzögerung gilt nur am Computer.', go: 'Kamera starten', cam: 'Kamera aktiv. Warte auf den Computer…', conn: 'Mit REVOS verbunden', bad: 'Ungültiger Code. Scanne den QR-Code am Computer erneut.', noc: 'Kamera kann nicht geöffnet werden. Erlaube den Kamerazugriff in den Browsereinstellungen.', exp: 'Link abgelaufen. Drücke am Computer auf Start und scanne einen neuen QR-Code.', fail: 'Verbindung fehlgeschlagen. Prüfe, ob du im selben WLAN wie der Computer bist.', fine: 'Kamera gestoppt.' },
+    pt: { intro: 'Use este telemóvel como câmara para o REVOS. Aqui vê o vídeo em direto: o atraso aplica-se só no computador.', go: 'Iniciar câmara', cam: 'Câmara ativa. A aguardar o computador…', conn: 'Ligado ao REVOS', bad: 'Código inválido. Leia novamente o QR a partir do computador.', noc: 'Não é possível abrir a câmara. Permita o acesso à câmara nas definições do navegador.', exp: 'Ligação expirada. Prima Iniciar no computador e leia um novo QR.', fail: 'Ligação falhada. Verifique se está na mesma rede Wi-Fi do computador.', fine: 'Câmara parada.' },
+    hr: { intro: 'Koristi ovaj telefon kao kameru za REVOS. Ovdje vidiš sliku uživo: kašnjenje se primjenjuje samo na računalu.', go: 'Pokreni kameru', cam: 'Kamera je uključena. Čekam računalo…', conn: 'Povezano s REVOS-om', bad: 'Neispravan kod. Ponovno skeniraj QR kod s računala.', noc: 'Kamera se ne može otvoriti. Dopusti pristup kameri u postavkama preglednika.', exp: 'Veza je istekla. Pritisni Start na računalu i skeniraj novi QR kod.', fail: 'Povezivanje nije uspjelo. Provjeri jesi li na istoj Wi-Fi mreži kao računalo.', fine: 'Kamera zaustavljena.' },
+    pl: { intro: 'Użyj tego telefonu jako kamery dla REVOS. Tutaj widzisz obraz na żywo: opóźnienie działa tylko na komputerze.', go: 'Uruchom kamerę', cam: 'Kamera włączona. Czekam na komputer…', conn: 'Połączono z REVOS', bad: 'Nieprawidłowy kod. Zeskanuj ponownie kod QR z komputera.', noc: 'Nie można otworzyć kamery. Zezwól na dostęp do kamery w ustawieniach przeglądarki.', exp: 'Link wygasł. Naciśnij Start na komputerze i zeskanuj nowy kod QR.', fail: 'Połączenie nieudane. Sprawdź, czy jesteś w tej samej sieci Wi-Fi co komputer.', fine: 'Kamera zatrzymana.' }
+  };
+  var L = (navigator.language || 'en').slice(0, 2).toLowerCase(); var X = T[L] || T.en;
+  var $ = function (i) { return document.getElementById(i); };
+  $('intro').textContent = X.intro; $('go').textContent = X.go;
+  var API = 'AIzaSyCQY6lXSXed5NEhpWAVpLqQhIUCyhh-Ntg';
+  var DOC = 'https://firestore.googleapis.com/v1/projects/handball-analyst-app/databases/(default)/documents/camera_ritardo/';
+  var id = (location.hash || '').slice(1);
+  var okId = /^[a-z0-9]{20,40}$/.test(id);
+  var S = { stream: null, pc: null, dc: null, facing: 'environment', zd: 1, hw: null, fine: false, wl: null };
+  var st = function (t, on) { $('st').textContent = t || ''; $('dot').className = 'dot' + (on ? ' on' : ''); };
+  var sleep = function (ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); };
+
+  function leggi() {
+    return fetch(DOC + id + '?key=' + API, { cache: 'no-store' }).then(function (r) { if (r.status === 404) return null; if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+  }
+  function scrivi(campi) {
+    var f = {}, m = [];
+    Object.keys(campi).forEach(function (k) { f[k] = { stringValue: String(campi[k]) }; m.push('updateMask.fieldPaths=' + k); });
+    return fetch(DOC + id + '?key=' + API + '&' + m.join('&'), { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: f }) }).then(function (r) { if (!r.ok) throw new Error('http ' + r.status); });
+  }
+  function ice(pc) {
+    return new Promise(function (ok) {
+      if (pc.iceGatheringState === 'complete') return ok();
+      var t = setTimeout(ok, 3000);
+      pc.addEventListener('icegatheringstatechange', function () { if (pc.iceGatheringState === 'complete') { clearTimeout(t); ok(); } });
+    });
+  }
+
+  function camera() {
+    if (S.stream) S.stream.getTracks().forEach(function (t) { t.stop(); });
+    return navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: S.facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 60 } } }).then(function (s) {
+      S.stream = s; $('v').srcObject = s;
+      var tr = s.getVideoTracks()[0]; try { tr.contentHint = 'motion'; } catch (e) {}
+      S.hw = null; S.zd = 1; $('v').style.transform = '';
+      try { var c = tr.getCapabilities ? tr.getCapabilities() : {}; if (c.zoom && c.zoom.max > c.zoom.min) { var cs = tr.getSettings(); S.hw = { min: c.zoom.min, max: c.zoom.max, step: c.zoom.step || ((c.zoom.max - c.zoom.min) / 10), cur: cs.zoom || c.zoom.min }; } } catch (e) {}
+      etZ(); return tr;
+    });
+  }
+  function etZ() { $('zv').textContent = (S.hw ? S.hw.cur : S.zd).toFixed(1).replace('.0', '') + 'x'; }
+  function zoom(delta) {
+    if (S.hw) {
+      S.hw.cur = Math.min(S.hw.max, Math.max(S.hw.min, S.hw.cur + delta * S.hw.step));
+      try { S.stream.getVideoTracks()[0].applyConstraints({ advanced: [{ zoom: S.hw.cur }] }); } catch (e) {}
+    } else {
+      S.zd = Math.min(4, Math.max(1, Math.round((S.zd + delta * 0.25) * 100) / 100));
+      $('v').style.transform = 'scale(' + S.zd + ')';
+      try { if (S.dc && S.dc.readyState === 'open') S.dc.send(JSON.stringify({ zoom: S.zd })); } catch (e) {}
+    }
+    etZ();
+  }
+  $('zp').onclick = function () { zoom(1); }; $('zm').onclick = function () { zoom(-1); };
+  // pizzico con due dita
+  var p0 = 0;
+  document.addEventListener('touchmove', function (e) { if (e.touches.length === 2) { var d = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY); if (p0) { var dd = (d - p0) / 120; if (Math.abs(dd) >= 0.5) { zoom(dd > 0 ? 1 : -1); p0 = d; } } else p0 = d; } }, { passive: true });
+  document.addEventListener('touchend', function () { p0 = 0; });
+
+  $('flip').onclick = function () {
+    S.facing = S.facing === 'environment' ? 'user' : 'environment';
+    camera().then(function (tr) { var snd = S.pc && S.pc.getSenders().filter(function (x) { return x.track && x.track.kind === 'video'; })[0]; if (snd) return snd.replaceTrack(tr); }).catch(function () {});
+  };
+  $('stop').onclick = function () { fermati(X.fine); };
+  function fermati(msg) {
+    S.fine = true; try { S.pc && S.pc.close(); } catch (e) {}
+    try { S.stream && S.stream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+    try { S.wl && S.wl.release(); } catch (e) {}
+    $('bar').hidden = true; st(msg, false);
+  }
+
+  async function collega() {
+    var tr = await camera();
+    $('avvio').hidden = true; $('bar').hidden = false; st(X.cam, false);
+    try { if (navigator.wakeLock) S.wl = await navigator.wakeLock.request('screen'); } catch (e) {}
+    var d = null;
+    for (var i = 0; i < 300 && !S.fine; i++) { d = await leggi(); if (d && d.fields && d.fields.offer) break; d = null; await sleep(800); }
+    if (!d) { if (!S.fine) fermati(X.exp); return; }
+    var pc = new RTCPeerConnection({ iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] }); S.pc = pc;
+    pc.ondatachannel = function (e) { S.dc = e.channel; };
+    var snd = pc.addTrack(tr, S.stream);
+    await pc.setRemoteDescription({ type: 'offer', sdp: d.fields.offer.stringValue });
+    try { var pr = snd.getParameters(); if (!pr.encodings || !pr.encodings.length) pr.encodings = [{}]; pr.encodings[0].maxBitrate = 8000000; pr.degradationPreference = 'maintain-framerate'; await snd.setParameters(pr); } catch (e) {}
+    var an = await pc.createAnswer(); await pc.setLocalDescription(an); await ice(pc);
+    await scrivi({ answer: pc.localDescription.sdp, stato: 'collegato' });
+    pc.onconnectionstatechange = function () {
+      if (pc.connectionState === 'connected') st(X.conn, true);
+      else if (pc.connectionState === 'failed' && !S.fine) fermati(X.fail);
+    };
+  }
+  $('go').onclick = function () {
+    $('err').textContent = '';
+    if (!okId) { $('err').textContent = X.bad; return; }
+    collega().catch(function (e) {
+      try { console.error('REVOS camera', e && (e.name + ': ' + e.message)); } catch (x) {}
+      $('avvio').hidden = false; $('bar').hidden = true;
+      $('err').textContent = (e && e.name === 'NotAllowedError') || (e && e.name === 'NotFoundError') ? X.noc : X.fail;
+    });
+  };
+  if (!okId) $('err').textContent = X.bad;
+})();
+</script>
+</body>
+</html>
