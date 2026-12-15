@@ -840,4 +840,51 @@
     <xhtml:link rel="alternate" hreflang="hr" href="https://revosanalyst.com/hr/terms/"/>
     <xhtml:link rel="alternate" hreflang="pl" href="https://revosanalyst.com/pl/terms/"/>
   </url>
+
+  <!--FUNZ-->
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/tagging-video/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/clip-playlist/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/analisi-partite/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/scout-tiri/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/report-scouting/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/revos-live/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/modalita-ritardo/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/presentazioni-condivisione/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/programmazione-allenamenti/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/esercizi/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <url>
+    <loc>https://revosanalyst.com/it/funzioni/esercizi-animati/</loc>
+    <lastmod>2026-12-15</lastmod>
+  </url>
+  <!--/FUNZ-->
 </urlset>
