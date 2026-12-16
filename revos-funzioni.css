@@ -13,7 +13,7 @@
 .nav-dd-p a:hover { background: rgba(255,255,255,.07) !important; }
 .nav-dd-p a b { display: block; font: 700 15px var(--f-body); color: #fff; letter-spacing: 0; text-transform: none; }
 .nav-dd-p a span { display: block; font: 400 13px/1.35 var(--f-body); color: var(--muted); letter-spacing: 0; text-transform: none; margin-top: 2px; }
-.nav-dd-p a.nuovo b::after { content: 'Nuovo'; margin-left: 8px; padding: 2px 7px; border-radius: 999px; font: 700 10px var(--f-disp); letter-spacing: .1em; text-transform: uppercase; background: var(--lime); color: var(--on-lime); vertical-align: 2px; }
+.nav-dd-p a.nuovo b::after { content: attr(data-new); margin-left: 8px; padding: 2px 7px; border-radius: 999px; font: 700 10px var(--f-disp); letter-spacing: .1em; text-transform: uppercase; background: var(--lime); color: var(--on-lime); vertical-align: 2px; }
 .nav-dd-p a.nav-dd-all { grid-column: 1 / -1; text-align: center; font: 700 14px var(--f-disp); letter-spacing: .12em; text-transform: uppercase; color: var(--lime) !important; border-top: 1px solid var(--line); border-radius: 0 0 9px 9px; margin-top: 2px; padding-top: 12px; }
 @media (max-width: 860px) { .nav-dd-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
